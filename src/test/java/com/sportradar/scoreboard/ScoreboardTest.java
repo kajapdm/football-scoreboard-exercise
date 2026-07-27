@@ -3,6 +3,13 @@ package com.sportradar.scoreboard;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 class ScoreboardTest {
@@ -12,6 +19,107 @@ class ScoreboardTest {
         Scoreboard scoreboard = new Scoreboard();
 
         assertThat(scoreboard.getSummary()).isEmpty();
+    }
+
+    @Test
+    void returnsAMatchByIdWhenItExists() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match match = scoreboard.startMatch("Mexico", "Canada");
+
+        assertThat(scoreboard.getMatchById(match.id())).contains(match);
+    }
+
+    @Test
+    void rejectsGetMatchByIdWhenMatchIdIsNotPositive() {
+        Scoreboard scoreboard = new Scoreboard();
+
+        assertThatThrownBy(() -> scoreboard.getMatchById(0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("positive");
+    }
+
+    @Test
+    void returnsEmptyOptionalForAMissingMatchId() {
+        Scoreboard scoreboard = new Scoreboard();
+
+        assertThat(scoreboard.getMatchById(99)).isEmpty();
+    }
+
+    @Test
+    void updatesAScoreConcurrentlyWithoutLostUpdates() throws Exception {
+        Scoreboard scoreboard = new Scoreboard();
+        Match match = scoreboard.startMatch("Mexico", "Canada");
+        ExecutorService executorService = Executors.newFixedThreadPool(8);
+        CountDownLatch ready = new CountDownLatch(8);
+        CountDownLatch start = new CountDownLatch(1);
+
+        List<Future<Void>> futures = new ArrayList<>();
+        AtomicInteger successfulUpdates = new AtomicInteger();
+        for (int i = 0; i < 8; i++) {
+            int score = i + 1;
+            futures.add(executorService.submit(() -> {
+                ready.countDown();
+                start.await();
+                try {
+                    scoreboard.updateScore(match.id(), score, 0);
+                    successfulUpdates.incrementAndGet();
+                } catch (IllegalArgumentException ignored) {
+                    // Lower-than-current attempts are expected under contention; only the monotonic ones should succeed.
+                }
+                return null;
+            }));
+        }
+
+        ready.await();
+        start.countDown();
+        for (Future<Void> future : futures) {
+            future.get();
+        }
+        executorService.shutdown();
+
+        Match updatedMatch = scoreboard.getMatchById(match.id()).orElseThrow();
+        assertThat(successfulUpdates.get()).isGreaterThan(0);
+        assertThat(updatedMatch.homeScore()).isEqualTo(8);
+        assertThat(updatedMatch.awayScore()).isZero();
+    }
+
+    @Test
+    void onlyOneConcurrentStartSucceedsForTheSameTeams() throws Exception {
+        Scoreboard scoreboard = new Scoreboard();
+        ExecutorService executorService = Executors.newFixedThreadPool(8);
+        CountDownLatch ready = new CountDownLatch(8);
+        CountDownLatch start = new CountDownLatch(1);
+
+        List<Future<Match>> futures = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            futures.add(executorService.submit(() -> {
+                ready.countDown();
+                start.await();
+                return scoreboard.startMatch("Mexico", "Canada");
+            }));
+        }
+
+        ready.await();
+        start.countDown();
+
+        List<Match> successfulStarts = new ArrayList<>();
+        List<IllegalArgumentException> duplicateFailures = new ArrayList<>();
+        for (Future<Match> future : futures) {
+            try {
+                successfulStarts.add(future.get());
+            } catch (Exception exception) {
+                Throwable cause = exception.getCause();
+                if (cause instanceof IllegalArgumentException illegalArgumentException) {
+                    duplicateFailures.add(illegalArgumentException);
+                }
+            }
+        }
+        executorService.shutdown();
+
+        assertThat(successfulStarts).hasSize(1);
+        assertThat(duplicateFailures).hasSize(7);
+        assertThat(successfulStarts.getFirst().homeTeam()).isEqualTo("Mexico");
+        assertThat(successfulStarts.getFirst().awayTeam()).isEqualTo("Canada");
     }
 
     @Test
