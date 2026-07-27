@@ -26,6 +26,8 @@ This library is designed to be safe when called concurrently from multiple threa
 
 **Trade-off accepted:** this gives strong guarantees where they matter most — no silent score corruption under concurrent updates to the same match — while keeping the rest of the API lock-free. The one synchronized section (`startMatch`'s duplicate check) is a deliberate, narrow exception, not a sign the rest of the design is uneven; it exists only because that specific invariant genuinely spans multiple map entries.
 
+**Read consistency:** `getSummary()` iterates the underlying `ConcurrentHashMap` while other threads may be concurrently mutating individual matches via `compute()`. The map's iterator is weakly consistent — it will never throw or corrupt, but under heavy concurrent load the returned snapshot may reflect a mix of pre- and post-update states across different matches. This is treated as an acceptable trade-off for a read/reporting operation, where eventual consistency is fine and full consistency would require locking reads against writes, adding contention for no real benefit.
+
 **Out of scope:** true multi-node/distributed concurrency (e.g. two separate service instances sharing state) is not addressed — this library assumes a single JVM process, consistent with it being an in-memory library rather than a persisted service.
 
 ## Notes
