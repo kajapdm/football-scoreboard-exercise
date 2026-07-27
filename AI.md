@@ -55,3 +55,15 @@ Note: Earlier entries were originally logged before their corresponding commits 
 - What was generated: A review pass confirming that the implementation and tests matched the README contract and that no follow-up fixes were needed.
 - Decisions / trade-offs: This review completed cleanly; unlike the earlier startMatch review, it did not surface any gaps or required corrections.
 - Related commit message: `b4d7fc4 test: complete updateScore edge case coverage; review pass clean`
+
+## 10) Untrack Maven build output
+- Prompt: "Run the commit-hygiene skill's pre-check before logging or moving on."
+- What was generated: The repository was cleaned up so Maven build artifacts no longer appeared as false modifications in `git status`. The `target/` directory was added to `.gitignore` and removed from Git's index with `git rm -r --cached target/`.
+- Decisions / trade-offs: The workflow initially kept `target/` tracked from the scaffold commit, which caused persistent noisy diffs after every test run. The fix prioritizes a clean working tree and clearer signal for real source changes over preserving the earlier build-output tracking.
+- Related commit message: `8c0885d chore: stop tracking Maven build output (target/)`
+
+## 11) Finish match test coverage
+- Prompt: "Run the review skill against the current finishMatch implementation and tests."
+- What was generated: Added test coverage for the finish-match behavior across the main contract cases: a valid finish, a missing match, and an already-finished match.
+- Decisions / trade-offs: The implementation was already in place and passed review, so the work focused on locking in the expected behavior with tests rather than changing runtime behavior. This kept the change scoped and aligned with the TDD workflow.
+- Related commit message: `8b0f4b6 test: add finish match coverage`
