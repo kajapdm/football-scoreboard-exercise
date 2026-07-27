@@ -67,3 +67,9 @@ Note: Earlier entries were originally logged before their corresponding commits 
 - What was generated: Added test coverage for the finish-match behavior across the main contract cases: a valid finish, a missing match, and an already-finished match.
 - Decisions / trade-offs: The implementation was already in place and passed review, so the work focused on locking in the expected behavior with tests rather than changing runtime behavior. This kept the change scoped and aligned with the TDD workflow.
 - Related commit message: `8b0f4b6 test: add finish match coverage`
+
+## 12) Get summary implementation
+- Prompt: "Use the tdd-feature skill to implement 'get summary' from the README API contract."
+- What was generated: Implemented `Scoreboard.getSummary()` so the scoreboard returns only in-progress matches ordered by total score descending, with most-recently-started matches first on ties. The implementation also excludes finished matches from the summary and includes a dedicated acceptance-style test for the full example scenario from the original brief.
+- Decisions / trade-offs: The summary behavior stays simple and deterministic: it does not introduce extra state or special-case exceptions, and it treats the original brief’s example as the primary acceptance contract for ordering. The review pass was clean apart from this missing documentation step.
+- Related commit message: `f722f65 feat: implement get summary with ordering rules`
