@@ -319,6 +319,15 @@ class ScoreboardTest {
     }
 
     @Test
+    void rejectsFinishingAMatchWithNonPositiveMatchId() {
+        Scoreboard scoreboard = new Scoreboard();
+
+        assertThatThrownBy(() -> scoreboard.finishMatch(0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("positive");
+    }
+
+    @Test
     void rejectsFinishingAMatchThatDoesNotExist() {
         Scoreboard scoreboard = new Scoreboard();
 
