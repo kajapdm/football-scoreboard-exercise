@@ -8,6 +8,75 @@ import org.junit.jupiter.api.Test;
 class ScoreboardTest {
 
     @Test
+    void returnsAnEmptyListWhenThereAreNoMatchesInProgress() {
+        Scoreboard scoreboard = new Scoreboard();
+
+        assertThat(scoreboard.getSummary()).isEmpty();
+    }
+
+    @Test
+    void returnsASingleMatchWhenOnlyOneMatchIsInProgress() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match match = scoreboard.startMatch("Mexico", "Canada");
+
+        assertThat(scoreboard.getSummary()).containsExactly(match);
+    }
+
+    @Test
+    void ordersMatchesByTotalScoreDescendingWhenTotalsDiffer() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match lowerScoringMatch = scoreboard.startMatch("Mexico", "Canada");
+        Match higherScoringMatch = scoreboard.startMatch("Spain", "Brazil");
+        Match updatedLowerScoringMatch = scoreboard.updateScore(lowerScoringMatch.id(), 1, 0);
+        Match updatedHigherScoringMatch = scoreboard.updateScore(higherScoringMatch.id(), 3, 1);
+
+        assertThat(scoreboard.getSummary()).containsExactly(updatedHigherScoringMatch, updatedLowerScoringMatch);
+    }
+
+    @Test
+    void ordersMatchesByMostRecentlyStartedFirstWhenTotalsTie() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match firstMatch = scoreboard.startMatch("Mexico", "Canada");
+        Match secondMatch = scoreboard.startMatch("Spain", "Brazil");
+        Match updatedFirstMatch = scoreboard.updateScore(firstMatch.id(), 1, 0);
+        Match updatedSecondMatch = scoreboard.updateScore(secondMatch.id(), 1, 0);
+
+        assertThat(scoreboard.getSummary()).containsExactly(updatedSecondMatch, updatedFirstMatch);
+    }
+
+    @Test
+    void excludesFinishedMatchesFromTheSummary() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match match = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.finishMatch(match.id());
+
+        assertThat(scoreboard.getSummary()).isEmpty();
+    }
+
+    @Test
+    void returnsTheExactExampleSummaryOrderFromTheOriginalBrief() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match mexicoCanada = scoreboard.startMatch("Mexico", "Canada");
+        Match spainBrazil = scoreboard.startMatch("Spain", "Brazil");
+        Match germanyFrance = scoreboard.startMatch("Germany", "France");
+        Match uruguayItaly = scoreboard.startMatch("Uruguay", "Italy");
+        Match argentinaAustralia = scoreboard.startMatch("Argentina", "Australia");
+
+        Match updatedMexicoCanada = scoreboard.updateScore(mexicoCanada.id(), 0, 5);
+        Match updatedSpainBrazil = scoreboard.updateScore(spainBrazil.id(), 10, 2);
+        Match updatedGermanyFrance = scoreboard.updateScore(germanyFrance.id(), 2, 2);
+        Match updatedUruguayItaly = scoreboard.updateScore(uruguayItaly.id(), 6, 6);
+        Match updatedArgentinaAustralia = scoreboard.updateScore(argentinaAustralia.id(), 3, 1);
+
+        assertThat(scoreboard.getSummary()).containsExactly(
+                updatedUruguayItaly,
+                updatedSpainBrazil,
+                updatedMexicoCanada,
+                updatedArgentinaAustralia,
+                updatedGermanyFrance);
+    }
+
+    @Test
     void startsAMatchWithValidTeams() {
         Scoreboard scoreboard = new Scoreboard();
 

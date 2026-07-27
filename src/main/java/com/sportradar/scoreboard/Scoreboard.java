@@ -1,6 +1,7 @@
 package com.sportradar.scoreboard;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class Scoreboard {
@@ -60,6 +61,14 @@ public class Scoreboard {
         Match finishedMatch = new Match(match.id(), match.homeTeam(), match.awayTeam(), match.homeScore(), match.awayScore(), new Finished());
         replaceMatch(finishedMatch);
         return finishedMatch;
+    }
+
+    public List<Match> getSummary() {
+        return matches.stream()
+                .filter(match -> match.status() instanceof InProgress)
+                .sorted(Comparator.comparingInt((Match match) -> match.homeScore() + match.awayScore()).reversed()
+                        .thenComparing(Comparator.comparingLong(Match::id).reversed()))
+                .toList();
     }
 
     private Match findMatch(long matchId) {
