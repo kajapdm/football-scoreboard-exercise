@@ -73,3 +73,9 @@ Note: Earlier entries were originally logged before their corresponding commits 
 - What was generated: Implemented `Scoreboard.getSummary()` so the scoreboard returns only in-progress matches ordered by total score descending, with most-recently-started matches first on ties. The implementation also excludes finished matches from the summary and includes a dedicated acceptance-style test for the full example scenario from the original brief.
 - Decisions / trade-offs: The summary behavior stays simple and deterministic: it does not introduce extra state or special-case exceptions, and it treats the original brief’s example as the primary acceptance contract for ordering. The review pass was clean apart from this missing documentation step.
 - Related commit message: `f722f65 feat: implement get summary with ordering rules`
+
+## 13) Finalize getMatchById and concurrency contract
+- Prompt: "Update README.md to remove the stale placeholder row and reflect the finalized Optional.empty() behavior for getMatchById, while also updating the Notes section to reflect implementation is underway."
+- What was generated: Finalized the README contract for `getMatchById` and the concurrency section by removing the stale placeholder row from the main API table, resolving the contradiction between the old placeholder and the finalized `Optional.empty()` behavior, and updating the Notes section to reflect that the implementation is now underway and documented in the project history.
+- Decisions / trade-offs: The contract now presents a consistent story: `getMatchById` returns `Optional.empty()` for missing matches rather than throwing, and the README no longer implies that the project is purely pre-implementation. This keeps the documentation aligned with the established implementation direction and the AI.md history.
+- Related commit message: `680f5ca docs: finalize bonus feature contract, remove stale placeholder`
