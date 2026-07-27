@@ -23,3 +23,9 @@
 - What was generated: A concise review checklist skill file at `.claude/skills/review/SKILL.md` for fast scanning before marking work as complete.
 - Decisions / trade-offs: Kept the checklist short and focused on the most important release gates so it can be used frequently without overhead.
 - Related commit message: `docs: add review checklist skill for scoreboard`
+
+## 5) Start match implementation
+- Prompt: "Use the tdd-feature skill to implement 'start a new match' from the README API contract, covering valid start, duplicate match, and invalid input."
+- What was generated: Added a minimal scoreboard implementation with `Scoreboard.startMatch`, a `Match` record with compact-constructor validation, and a sealed `MatchStatus` hierarchy, plus JUnit 5 / AssertJ tests for valid starts, duplicate active matches, reverse-order duplicates, and invalid same-team input.
+- Decisions / trade-offs: Kept the implementation minimal and aligned with the README contract. Extra behavior beyond starting a match was intentionally left out until it is covered by additional tests.
+- Related commit message: `feat: implement start match with TDD`
