@@ -296,6 +296,18 @@ class ScoreboardTest {
     }
 
     @Test
+    void rejectsDecreasingUpdateScoreForFinishedMatch() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match match = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore(match.id(), 2, 1);
+        scoreboard.finishMatch(match.id());
+
+        assertThatThrownBy(() -> scoreboard.updateScore(match.id(), 1, 1))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("already finished");
+    }
+
+    @Test
     void finishesAnInProgressMatch() {
         Scoreboard scoreboard = new Scoreboard();
         Match match = scoreboard.startMatch("Mexico", "Canada");

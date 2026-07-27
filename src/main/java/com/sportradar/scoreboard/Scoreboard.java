@@ -45,11 +45,11 @@ public class Scoreboard {
             if (match == null) {
                 throw new IllegalStateException("match does not exist");
             }
-            if (match.homeScore() > homeScore || match.awayScore() > awayScore) {
-                throw new IllegalArgumentException("scores can only increase");
-            }
             if (match.status() instanceof Finished) {
                 throw new IllegalStateException("match is already finished");
+            }
+            if (match.homeScore() > homeScore || match.awayScore() > awayScore) {
+                throw new IllegalArgumentException("scores can only increase");
             }
             return new Match(match.id(), match.homeTeam(), match.awayTeam(), homeScore, awayScore, match.status());
         });
