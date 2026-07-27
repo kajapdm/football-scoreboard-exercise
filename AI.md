@@ -29,3 +29,15 @@
 - What was generated: Added a minimal scoreboard implementation with `Scoreboard.startMatch`, a `Match` record with compact-constructor validation, and a sealed `MatchStatus` hierarchy, plus JUnit 5 / AssertJ tests for valid starts, duplicate active matches, reverse-order duplicates, and invalid same-team input.
 - Decisions / trade-offs: Kept the implementation minimal and aligned with the README contract. Extra behavior beyond starting a match was intentionally left out until it is covered by additional tests.
 - Related commit message: `feat: implement start match with TDD`
+
+## 6) Review cycle for startMatch
+- Prompt: "Run the review skill against the current startMatch implementation and its tests, including whether the blank-team-name case from the README contract has test coverage."
+- What was generated: A review pass that checked the implementation against the checklist, identified two gaps, and confirmed the fixes for both.
+- Decisions / trade-offs: The review surfaced that blank-team-name handling should be defined explicitly as `null`, empty string, or whitespace-only input, and that duplicate-match detection should be case-sensitive while remaining order-insensitive. These semantics were documented in the README.
+- Related commit message: `docs: clarify startMatch contract semantics`
+
+## 7) Planning decision for updateScore and bonus feature
+- Prompt: "Document the planning decision around updateScore and the bonus feature for the scoreboard project."
+- What was generated: A short design note capturing the decision to keep `updateScore` increase-only and to prioritize concurrency-safety as the bonus feature over score correction.
+- Decisions / trade-offs: `updateScore` stays increase-only per the original contract because score correction is deferred as a future extension; concurrency-safety was chosen as the more valuable bonus feature for a live data system because it prevents silent data corruption. The trade-off accepted is that score correction remains documented as out-of-scope rather than implemented.
+- Related commit message: `docs: record updateScore planning decision`

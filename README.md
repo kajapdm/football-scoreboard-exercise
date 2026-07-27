@@ -15,3 +15,8 @@ The public API is described around a `Match` record and a sealed `MatchStatus` i
 - `Match` should be a record with compact-constructor validation so invalid values fail fast.
 - `MatchStatus` should be a sealed interface with the supported states, such as `InProgress` and `Finished`.
 - No implementation is included yet; this file is a design contract only.
+
+## Trade-offs
+
+- `updateScore` remains increase-only for now: the contract rejects lower scores than the current value, and score correction is treated as a future extension rather than an implemented feature.
+- The planned bonus feature is concurrency-safety for live updates, rather than score correction, because concurrent edits are a higher-risk correctness issue in a live sports data system.
