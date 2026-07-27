@@ -5,8 +5,8 @@ The public API is described around a `Match` record and a sealed `MatchStatus` i
 | Operation | Inputs | Return type | Exception(s) and when |
 | --- | --- | --- | --- |
 | Start match | `String homeTeam, String awayTeam` | `Match` | `IllegalArgumentException` when either team name is blank (including `null`, empty string, or whitespace-only values), the teams are identical, or the requested teams already have an active match. Duplicate-match detection is case-sensitive and order-insensitive: the same two team names in either home/away order are treated as duplicates. |
-| Update score | `long matchId, int homeScore, int awayScore` | `Match` | `IllegalArgumentException` when `matchId <= 0`, either score is negative, or the requested score values are lower than the current scores; `IllegalStateException` when the match is already finished. |
-| Finish match | `long matchId` | `Match` | `IllegalStateException` when the match does not exist or is already finished. |
+| Update score | `long matchId, int homeScore, int awayScore` | `Match` | `IllegalArgumentException` when `matchId <= 0`, either score is negative, or the requested score values are lower than the current scores; `IllegalStateException` when the match does not exist or is already finished. Match-existence and finished-status are checked before the score-direction check, so an invalid state on the match takes precedence over invalid score values — a decreasing update to a finished match throws `IllegalStateException`, not `IllegalArgumentException`. |
+| Finish match | `long matchId` | `Match` | `IllegalArgumentException` when `matchId <= 0`; `IllegalStateException` when the match does not exist or is already finished. |
 | Get summary | none | `List<Match>` | None; returns the current scoreboard ordered by total score descending, then by most recently started first on ties. |
 
 ## Bonus operation: getMatchById
