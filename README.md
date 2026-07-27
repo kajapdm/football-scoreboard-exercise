@@ -8,13 +8,31 @@ The public API is described around a `Match` record and a sealed `MatchStatus` i
 | Update score | `long matchId, int homeScore, int awayScore` | `Match` | `IllegalArgumentException` when `matchId <= 0`, either score is negative, or the requested score values are lower than the current scores; `IllegalStateException` when the match is already finished. |
 | Finish match | `long matchId` | `Match` | `IllegalStateException` when the match does not exist or is already finished. |
 | Get summary | none | `List<Match>` | None; returns the current scoreboard ordered by total score descending, then by most recently started first on ties. |
-| Bonus operation (placeholder: `getMatchById`) | `long matchId` | `Optional<Match>` | `IllegalArgumentException` when `matchId <= 0`; `NoSuchElementException` when no match exists for the provided id. |
+
+## Bonus operation: getMatchById
+
+| Operation | Inputs | Return type | Exception(s) and when |
+| --- | --- | --- | --- |
+| Get match by id | `long matchId` | `Optional<Match>` | `IllegalArgumentException` when `matchId <= 0`. Returns `Optional.empty()` when no match exists for the id — this is treated as an expected outcome of a lookup, not caller error, so it does not throw. |
+
+## Concurrency
+
+This library is designed to be safe when called concurrently from multiple threads — a realistic requirement for a live sports data platform, where score updates, match starts, and reads may arrive from different sources at the same time.
+
+**Design:**
+- Match storage uses `ConcurrentHashMap<Long, Match>` rather than a plain `HashMap`, so reads and writes to different matches never block each other and the map itself is never left in a corrupt state under concurrent access.
+- `updateScore` and `finishMatch` use `ConcurrentHashMap.compute(id, ...)` to read-and-replace a match atomically. This closes the lost-update race: two concurrent score updates to the same match can no longer silently overwrite one another, because the read-check-write happens as one atomic step per key.
+- `startMatch` additionally needs to check for an existing active match *across* the whole map (same two teams, either order) before inserting — an invariant that spans multiple keys, not just one. `ConcurrentHashMap` alone can't make that check-then-insert atomic, so this specific path is protected by a single `synchronized` block scoped to the duplicate-check-and-insert only. All other operations remain lock-free.
+
+**Trade-off accepted:** this gives strong guarantees where they matter most — no silent score corruption under concurrent updates to the same match — while keeping the rest of the API lock-free. The one synchronized section (`startMatch`'s duplicate check) is a deliberate, narrow exception, not a sign the rest of the design is uneven; it exists only because that specific invariant genuinely spans multiple map entries.
+
+**Out of scope:** true multi-node/distributed concurrency (e.g. two separate service instances sharing state) is not addressed — this library assumes a single JVM process, consistent with it being an in-memory library rather than a persisted service.
 
 ## Notes
 
 - `Match` should be a record with compact-constructor validation so invalid values fail fast.
 - `MatchStatus` should be a sealed interface with the supported states, such as `InProgress` and `Finished`.
-- No implementation is included yet; this file is a design contract only.
+- The implementation is now underway and documented in the project history, so this README serves as both the public contract and a living implementation reference.
 
 ## Trade-offs
 
