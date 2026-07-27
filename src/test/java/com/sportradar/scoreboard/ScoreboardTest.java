@@ -119,6 +119,37 @@ class ScoreboardTest {
     }
 
     @Test
+    void finishesAnInProgressMatch() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match match = scoreboard.startMatch("Mexico", "Canada");
+
+        Match finishedMatch = scoreboard.finishMatch(match.id());
+
+        assertThat(finishedMatch.id()).isEqualTo(match.id());
+        assertThat(finishedMatch.status()).isInstanceOf(Finished.class);
+    }
+
+    @Test
+    void rejectsFinishingAMatchThatDoesNotExist() {
+        Scoreboard scoreboard = new Scoreboard();
+
+        assertThatThrownBy(() -> scoreboard.finishMatch(99))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("does not exist");
+    }
+
+    @Test
+    void rejectsFinishingAMatchThatIsAlreadyFinished() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match match = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.finishMatch(match.id());
+
+        assertThatThrownBy(() -> scoreboard.finishMatch(match.id()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("already finished");
+    }
+
+    @Test
     void rejectsStartingAMatchWithTheSameTeamOnBothSides() {
         Scoreboard scoreboard = new Scoreboard();
 
