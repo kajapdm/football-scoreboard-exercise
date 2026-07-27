@@ -1,3 +1,50 @@
+# Live Football World Cup Scoreboard
+
+A small Java library that tracks live football matches — start a match, 
+update scores, finish a match, and get a live-ranked summary of matches 
+in progress. Built as a coding exercise for Sportradar.
+
+## What this is
+
+An in-memory scoreboard library (no database, no server, no UI) — the 
+kind of core logic that would sit behind a live sports data API. It's 
+a plain Java package, not a runnable application on its own.
+
+## How to run it
+
+Requirements: Java 21, Maven.
+
+```bash
+mvn test
+```
+Runs the full test suite (27 tests) covering all operations and edge cases.
+
+To try it interactively:
+```bash
+mvn compile
+jshell --class-path target/classes
+```
+```java
+import com.sportradar.scoreboard.*;
+Scoreboard scoreboard = new Scoreboard();
+Match m = scoreboard.startMatch("Mexico", "Canada");
+scoreboard.updateScore(m.id(), 2, 1);
+scoreboard.getSummary();
+```
+
+## What's included
+
+- `src/main` — the library (Match, MatchStatus, Scoreboard)
+- `src/test` — full test suite, including a concurrency test suite
+- `README.md` (this file) — assumptions, reasoning, trade-offs, API contract
+- `AI.md` — full development log: prompts used, decisions made, and 
+  process corrections along the way (see the note at the top of AI.md)
+- `.claude/skills/` — the Claude Code skills used to build this (TDD, 
+  review, contract audit, commit hygiene, AI.md logging)
+
+---
+
+
 # Scoreboard API contract
 
 The public API is described around a `Match` record and a sealed `MatchStatus` interface. The `Match` compact constructor should enforce validation for team names, score values, and status.
