@@ -17,3 +17,9 @@
 - What was generated: A concise Claude Code skill file at `.claude/skills/tdd-feature/SKILL.md` that defines a short, repeatable TDD workflow tailored to the scoreboard project.
 - Decisions / trade-offs: Kept the skill intentionally brief and instructional so it can be invoked repeatedly without adding unnecessary prose or process overhead.
 - Related commit message: `docs: add TDD feature skill for scoreboard`
+
+## 4) Review checklist skill creation
+- Prompt: "Create a Claude Code skill at .claude/skills/review/SKILL.md for this project. It should be a short checklist invoked before considering any feature done, covering responsibility, tests, exceptions, dependency discipline, docs, and compile cleanliness."
+- What was generated: A concise review checklist skill file at `.claude/skills/review/SKILL.md` for fast scanning before marking work as complete.
+- Decisions / trade-offs: Kept the checklist short and focused on the most important release gates so it can be used frequently without overhead.
+- Related commit message: `docs: add review checklist skill for scoreboard`
