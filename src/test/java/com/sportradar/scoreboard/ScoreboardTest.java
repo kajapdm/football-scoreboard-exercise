@@ -55,6 +55,70 @@ class ScoreboardTest {
     }
 
     @Test
+    void updatesAScoreForAnInProgressMatch() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match match = scoreboard.startMatch("Mexico", "Canada");
+
+        Match updatedMatch = scoreboard.updateScore(match.id(), 2, 1);
+
+        assertThat(updatedMatch.id()).isEqualTo(match.id());
+        assertThat(updatedMatch.homeScore()).isEqualTo(2);
+        assertThat(updatedMatch.awayScore()).isEqualTo(1);
+        assertThat(updatedMatch.status()).isInstanceOf(InProgress.class);
+    }
+
+    @Test
+    void rejectsUpdateScoreWithNonPositiveMatchId() {
+        Scoreboard scoreboard = new Scoreboard();
+
+        assertThatThrownBy(() -> scoreboard.updateScore(0, 1, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("positive");
+    }
+
+    @Test
+    void rejectsUpdateScoreWithNegativeScores() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match match = scoreboard.startMatch("Mexico", "Canada");
+
+        assertThatThrownBy(() -> scoreboard.updateScore(match.id(), -1, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("non-negative");
+    }
+
+    @Test
+    void rejectsUpdateScoreLowerThanCurrentScore() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match match = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore(match.id(), 2, 1);
+
+        assertThatThrownBy(() -> scoreboard.updateScore(match.id(), 1, 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("increase");
+    }
+
+    @Test
+    void rejectsUpdateScoreForMissingMatch() {
+        Scoreboard scoreboard = new Scoreboard();
+
+        assertThatThrownBy(() -> scoreboard.updateScore(99, 1, 0))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("does not exist");
+    }
+
+    @Test
+    void rejectsUpdateScoreForFinishedMatch() {
+        Scoreboard scoreboard = new Scoreboard();
+        Match match = scoreboard.startMatch("Mexico", "Canada");
+        Match finishedMatch = new Match(match.id(), match.homeTeam(), match.awayTeam(), match.homeScore(), match.awayScore(), new Finished());
+        scoreboard.finishMatch(match.id());
+
+        assertThatThrownBy(() -> scoreboard.updateScore(match.id(), 1, 0))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("already finished");
+    }
+
+    @Test
     void rejectsStartingAMatchWithTheSameTeamOnBothSides() {
         Scoreboard scoreboard = new Scoreboard();
 

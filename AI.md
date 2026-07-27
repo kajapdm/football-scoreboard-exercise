@@ -41,3 +41,9 @@
 - What was generated: A short design note capturing the decision to keep `updateScore` increase-only and to prioritize concurrency-safety as the bonus feature over score correction.
 - Decisions / trade-offs: `updateScore` stays increase-only per the original contract because score correction is deferred as a future extension; concurrency-safety was chosen as the more valuable bonus feature for a live data system because it prevents silent data corruption. The trade-off accepted is that score correction remains documented as out-of-scope rather than implemented.
 - Related commit message: `docs: record updateScore planning decision`
+
+## 8) Update score implementation
+- Prompt: "Use the tdd-feature skill to implement 'update score' from the README API contract, covering valid updates, invalid IDs, negative scores, lower-than-current scores, missing matches, and finished matches."
+- What was generated: Added `Scoreboard.updateScore` and a small `finishMatch` helper to support the contract’s lifecycle rules, plus behavior-focused JUnit 5 / AssertJ tests for all requested edge cases.
+- Decisions / trade-offs: Kept the implementation minimal and aligned with the README contract: score updates are increase-only, invalid inputs throw `IllegalArgumentException`, missing matches throw `IllegalStateException`, and updates to finished matches are rejected. Score correction remains intentionally out of scope.
+- Related commit message: `feat: implement update score with TDD`
