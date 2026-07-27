@@ -11,3 +11,9 @@
 - What was generated: A README section describing the public API contract for start match, update score, finish match, get summary, and a bonus placeholder operation, including inputs, return types, and the expected exceptions for each.
 - Decisions / trade-offs: The contract was kept intentionally design-first and non-implementation-focused, with the exception behavior documented clearly and the Match/MatchStatus model described as a future-facing API shape rather than a fully implemented class hierarchy.
 - Related commit message: `docs: draft scoreboard API contract in README`
+
+## 3) TDD skill creation
+- Prompt: "Create a Claude Code skill at .claude/skills/tdd-feature/SKILL.md for this project. It should define a repeatable loop for implementing each scoreboard operation: state the requirement, write one failing test at a time, implement the minimal code, run the full test suite, refactor if needed, and stop with a paste-ready summary for AI.md."
+- What was generated: A concise Claude Code skill file at `.claude/skills/tdd-feature/SKILL.md` that defines a short, repeatable TDD workflow tailored to the scoreboard project.
+- Decisions / trade-offs: Kept the skill intentionally brief and instructional so it can be invoked repeatedly without adding unnecessary prose or process overhead.
+- Related commit message: `docs: add TDD feature skill for scoreboard`
